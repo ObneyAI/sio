@@ -85,7 +85,7 @@ route on — the whole point of `sio`.
 
 **1 — Render the contract into a prompt.** Every output field gets a
 type-appropriate hint: enums say "just the value, no quotes", collections say
-"respond with valid JSON", booleans say "True or False".
+"the value you produce must be valid JSON", booleans say "True or False".
 
 ```clojure
 (sio/spec->prompt triage)
@@ -115,7 +115,7 @@ type-appropriate hint: enums say "just the value, no quotes", collections say
 ;; …  (priority, sentiment, summary blocks)  …
 ;;
 ;; [[ ## next-steps ## ]]
-;; {next-steps}        # note: respond with valid JSON
+;; {next-steps}        # note: the value you produce must be valid JSON
 ;;
 ;; …  (confidence block)  …
 ;;
@@ -123,6 +123,19 @@ type-appropriate hint: enums say "just the value, no quotes", collections say
 ;; {needs-human}        # note: the value you produce must be True or False
 ;; [[ ## completed ## ]]
 ;; In adhering to this structure, your instructions are: Triage the support ticket. …
+```
+
+Place `(sio/marker-output-requirements triage)` after the request's input values,
+as the last thing the model reads. It names every output field's marker in
+declared order, notes the format of JSON, integer, number, boolean and enum
+values, and ends with the completed marker:
+
+```clojure
+(sio/marker-output-requirements triage)
+;; => "Respond with the corresponding output fields, starting with the field
+;;     `[[ ## category ## ]]` (must be one of its allowed values, without quotes),
+;;     then `[[ ## priority ## ]]` … and then ending with the marker for
+;;     `[[ ## completed ## ]]`."
 ```
 
 **2 — Send it with your own LLM client** (`sio` never calls one): the rendered
@@ -364,6 +377,7 @@ All public vars live in `sio.core`:
 
 | Function | Purpose |
 |---|---|
+| `marker-output-requirements` | The closing requirements of a marker prompt (`[spec]`): names each output field's marker in declared order, notes the format of JSON, integer, number, boolean and enum values, and ends with the completed marker; nil when the spec has no outputs. The caller places it after the request's input values |
 | `spec->prompt` | Render a spec into a prompt template (`[spec]`, or `[spec input-values]` to explain only the inputs a request carries) |
 | `input-field-guide` | Render the input field guide: name, type and meaning of each input a request shows |
 | `build-message-content` | Inject inputs; produce string or multimodal content parts |
