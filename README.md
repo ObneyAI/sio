@@ -298,6 +298,11 @@ wrapped in ```` ```json ```` fences is unwrapped, and a value that can't be coer
 to its declared type comes back as the raw string instead of throwing — call
 `validate-outputs` when you want the contract enforced.
 
+In a marker prompt, declare a numeric output as `:int`, `:double` or `:float`. A
+`number?` output is labelled `str` in the interaction format and parsed as a
+string, so it fails validation even when the model writes a number. A quoted
+number, such as `"7"` for an `:int`, also stays a string.
+
 ## Function calling
 
 For providers that support structured output via tool/function calling, generate
