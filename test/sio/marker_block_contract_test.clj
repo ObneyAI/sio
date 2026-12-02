@@ -171,7 +171,7 @@
   (testing "the spellings the rendered prompt teaches (`True`/`False`) are honoured"
     (is (true? (bool-of "True")))
     (is (false? (bool-of "False"))))
-  (testing "JSON's spellings are honoured — the same prompt says `respond with valid JSON`"
+  (testing "JSON's spellings are honoured — the same prompt says `the value you produce must be valid JSON`"
     (is (true? (bool-of "true")))
     (is (false? (bool-of "false"))))
   (testing "the upper-case pair is symmetric"

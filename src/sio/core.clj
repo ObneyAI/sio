@@ -1105,7 +1105,7 @@
                                                  "        # note: respond with just the value, no quotes"
 
                                                  (complex-spec? spec)
-                                                 "        # note: respond with valid JSON"
+                                                 "        # note: the value you produce must be valid JSON"
 
                                                  :else ""))))))))
 
@@ -1117,6 +1117,37 @@
         ;; Combine all sections
         sections (filter some? [input-section output-section interaction-format instructions-section])]
     (str/join "\n" sections)))
+
+(defn marker-output-requirements
+  "The output requirements of a marker prompt: names every declared output
+  field's marker in declared order and ends with the completed marker. A field
+  whose value must be JSON, an integer, a number, a boolean or one of an enum's
+  values notes that format beside its marker; a plain string field carries no
+  note.
+
+  `specification` is the map `spec->prompt` takes (uses `:outputs`). Returns a
+  string, or nil when the specification declares no outputs. The caller places
+  the string after the request's input values, as the last thing the model
+  reads; `spec->prompt` does not include it."
+  [specification]
+  (when-let [outputs (seq (:outputs specification))]
+    (let [note (fn [spec]
+                 (let [type-str (spec->type-str spec)]
+                   (cond
+                     (= type-str "bool") " (must be True or False)"
+                     (and (vector? spec) (= :enum (first spec)))
+                     " (must be one of its allowed values, without quotes)"
+                     (complex-spec? spec) " (must be formatted as valid JSON)"
+                     (= type-str "int") " (must be formatted as a valid integer)"
+                     (or (#{"float" "decimal"} type-str) (#{:number 'number?} spec))
+                     " (must be formatted as a valid number)"
+                     :else "")))
+          fields (map (fn [{:keys [name spec]}]
+                        (str "`[[ ## " (clojure.core/name name) " ## ]]`" (note spec)))
+                      outputs)]
+      (str "Respond with the corresponding output fields, starting with the field "
+           (str/join ", then " fields)
+           ", and then ending with the marker for `[[ ## completed ## ]]`."))))
 
 (defn spec->prompt
   "Render a spec (I/O contract) into a prompt template.
