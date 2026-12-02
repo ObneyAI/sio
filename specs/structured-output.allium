@@ -8,6 +8,7 @@ contract StructuredOutputIntegrity {
     compile_json_output: (specification: Any) -> Any
     describe_json_output: (compiled_contract: Any) -> String
     parse_json_output: (compiled_contract: Any, response: String) -> Any
+    marker_output_requirements: (specification: Any) -> String
     @invariant PresenceIsIndependentOfNullability
         -- A missing output stays absent. An explicitly supplied null stays present
         -- for a required nullable output. Validation rejects absent required fields
@@ -58,6 +59,15 @@ contract StructuredOutputIntegrity {
         -- compilation never silently narrows or drops a constraint.
         -- The same compiled contract supplies model-visible output guidance;
         -- field meanings are not confined to an external decoding constraint.
+    @invariant MarkerPromptAsksForItsOutputs
+        -- A marker prompt's output requirements name every declared output
+        -- field's marker in declared order and end with the completed marker.
+        -- A field whose value must be JSON, an integer, a number, a boolean or
+        -- one of an enum's values notes that format beside its marker; a plain
+        -- string field carries no note. In the interaction format, a JSON-valued
+        -- field's note says the value produced must be valid JSON. The
+        -- requirements are rendered for the caller to place after the request's
+        -- input values, as the last thing the model reads.
     @invariant StrictResponseIsComplete
         -- A strict response is exactly one complete JSON object with all required
         -- wire fields and no undeclared properties. Trailing data, malformed JSON,
