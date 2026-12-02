@@ -144,9 +144,9 @@
 (def ^:private golden-output-markers-and-instructions
   (str "[[ ## category ## ]]\n{category}        # note: respond with just the value, no quotes\n\n"
        "[[ ## urgent ## ]]\n{urgent}        # note: the value you produce must be True or False\n\n"
-       "[[ ## steps ## ]]\n{steps}        # note: respond with valid JSON\n\n"
-       "[[ ## detail ## ]]\n{detail}        # note: respond with valid JSON\n\n"
-       "[[ ## score ## ]]\n{score}        # note: respond with valid JSON\n"
+       "[[ ## steps ## ]]\n{steps}        # note: the value you produce must be valid JSON\n\n"
+       "[[ ## detail ## ]]\n{detail}        # note: the value you produce must be valid JSON\n\n"
+       "[[ ## score ## ]]\n{score}        # note: the value you produce must be valid JSON\n"
        "[[ ## completed ## ]]\n"
        "In adhering to this structure, your instructions are: Triage the ticket.\nBe brief."))
 

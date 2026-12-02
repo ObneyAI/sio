@@ -560,21 +560,21 @@
                            :spec [:map [:x :string]]
                            :description "Data object"}]}
           prompt (sio/spec->prompt spec)]
-      (is (re-find #"respond with valid JSON" prompt))))
+      (is (re-find #"the value you produce must be valid JSON" prompt))))
 
   (testing "Prompt includes JSON hint for vector outputs"
     (let [spec {:outputs [{:name :items
                            :spec [:vector :string]
                            :description "List of items"}]}
           prompt (sio/spec->prompt spec)]
-      (is (re-find #"respond with valid JSON" prompt))))
+      (is (re-find #"the value you produce must be valid JSON" prompt))))
 
   (testing "Prompt does not include JSON hint for simple outputs"
     (let [spec {:outputs [{:name :answer
                            :spec :string
                            :description "The answer"}]}
           prompt (sio/spec->prompt spec)]
-      (is (not (re-find #"respond with valid JSON" prompt)))))
+      (is (not (re-find #"valid JSON" prompt)))))
 
   (testing "Prompt includes 'no quotes' note for enum outputs"
     (let [spec {:outputs [{:name :choice
@@ -583,7 +583,7 @@
           prompt (sio/spec->prompt spec)]
       (is (re-find #"respond with just the value, no quotes" prompt))
       ;; enum is not a complex spec, so it must NOT get the JSON hint
-      (is (not (re-find #"respond with valid JSON" prompt))))))
+      (is (not (re-find #"valid JSON" prompt))))))
 
 ;; =============================================================================
 ;; JSON Schema Conversion Tests (for function calling)
