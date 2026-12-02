@@ -1139,7 +1139,8 @@
                      " (must be one of its allowed values, without quotes)"
                      (complex-spec? spec) " (must be formatted as valid JSON)"
                      (= type-str "int") " (must be formatted as a valid integer)"
-                     (#{"float" "decimal"} type-str) " (must be formatted as a valid number)"
+                     (or (#{"float" "decimal"} type-str) (#{:number 'number?} spec))
+                     " (must be formatted as a valid number)"
                      :else "")))
           fields (map (fn [{:keys [name spec]}]
                         (str "`[[ ## " (clojure.core/name name) " ## ]]`" (note spec)))
