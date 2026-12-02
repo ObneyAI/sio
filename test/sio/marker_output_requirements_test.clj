@@ -63,3 +63,9 @@
   (is (not (str/includes?
             (sio/spec->prompt {:outputs [{:name :a :spec :string}]})
             "Respond with the corresponding output fields"))))
+
+(deftest number-specs-note-a-valid-number-test
+  (doseq [spec [:number 'number?]]
+    (testing (pr-str spec)
+      (is (= (str lead "`[[ ## n ## ]]` (must be formatted as a valid number)" tail)
+             (requirements [{:name :n :spec spec}]))))))
